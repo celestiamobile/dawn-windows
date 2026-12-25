@@ -5,6 +5,9 @@ Windows x64 and ARM64 with D3D12 as the only backend. It uses the system
 FXC shader compiler, not DXC. `build.cmd` pins the same Dawn revision as
 [dawn-apple](https://github.com/celestiamobile/dawn-apple).
 
+`dawn.d3dmetal.patch` treats the unknown driver version (`-1`) reported by
+CrossOver's D3DMetal as `0.0.0.0` instead of aborting during adapter discovery.
+
 ## Build
 
 Install Visual Studio with Desktop development with C++, the Windows SDK,

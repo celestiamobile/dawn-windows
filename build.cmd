@@ -23,6 +23,9 @@ if not exist dawn\.git (
 )
 git -C dawn fetch --depth=1 origin %REV% || exit /b 1
 git -C dawn checkout --detach %REV% || exit /b 1
+git -C dawn apply --reverse --check ..\dawn.d3dmetal.patch 2>nul || (
+  git -C dawn apply ..\dawn.d3dmetal.patch || exit /b 1
+)
 
 cmake -S dawn -B out\%ARCH% -G Ninja ^
   -DCMAKE_BUILD_TYPE=RelWithDebInfo ^

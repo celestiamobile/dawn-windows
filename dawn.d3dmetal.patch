@@ -1,0 +1,14 @@
+diff --git a/src/dawn/native/d3d/PhysicalDeviceD3D.cpp b/src/dawn/native/d3d/PhysicalDeviceD3D.cpp
+--- a/src/dawn/native/d3d/PhysicalDeviceD3D.cpp
++++ b/src/dawn/native/d3d/PhysicalDeviceD3D.cpp
+@@ -108,7 +108,9 @@ MaybeError PhysicalDevice::InitializeImpl() {
+     LARGE_INTEGER umdVersion;
+     if (GetHardwareAdapter()->CheckInterfaceSupport(__uuidof(IDXGIDevice), &umdVersion) !=
+         DXGI_ERROR_UNSUPPORTED) {
+-        uint64_t encodedVersion = sign_cast(umdVersion.QuadPart);
++        // D3DMetal reports success with -1 for an unknown driver version.
++        // Use 0.0.0.0 so version checks remain conservative.
++        uint64_t encodedVersion = umdVersion.QuadPart == -1 ? 0 : sign_cast(umdVersion.QuadPart);
+         uint16_t mask = 0xFFFF;
+         mDriverVersion = {static_cast<uint16_t>((encodedVersion >> 48) & mask),
+                           static_cast<uint16_t>((encodedVersion >> 32) & mask),
