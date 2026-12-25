@@ -1,0 +1,28 @@
+diff --git a/src/dawn/native/d3d12/QueueD3D12.cpp b/src/dawn/native/d3d12/QueueD3D12.cpp
+--- a/src/dawn/native/d3d12/QueueD3D12.cpp
++++ b/src/dawn/native/d3d12/QueueD3D12.cpp
+@@ -78,5 +78,7 @@ MaybeError Queue::Initialize() {
+-    DAWN_TRY_ASSIGN(mSharedFence, SharedFence::Create(ToBackend(GetDevice()),
+-                                                      "Internal shared DXGI fence", mFence));
++    if (GetDevice()->HasFeature(Feature::SharedFenceDXGISharedHandle)) {
++        DAWN_TRY_ASSIGN(mSharedFence, SharedFence::Create(ToBackend(GetDevice()),
++                                                          "Internal shared DXGI fence", mFence));
++    }
+
+     return OpenPendingCommands();
+ }
+diff --git a/src/dawn/native/d3d12/SharedFenceD3D12.cpp b/src/dawn/native/d3d12/SharedFenceD3D12.cpp
+--- a/src/dawn/native/d3d12/SharedFenceD3D12.cpp
++++ b/src/dawn/native/d3d12/SharedFenceD3D12.cpp
+@@ -69,6 +69,11 @@ ResultOrError<Ref<SharedFence>> SharedFence::Create(Device* device,
+                          d3d12Fence.Get(), nullptr, GENERIC_ALL, nullptr, ownedHandle.GetMut()),
+                      "D3D12 create fence handle"));
++    // D3DMetal can return the fence pointer itself, not a closable Win32 handle.
++    if (ownedHandle.Get() == d3d12Fence.Get()) {
++        ownedHandle.Detach();
++        return DAWN_MAKE_UNRECOVERABLE_ERROR("D3D12 shared fence handles are unavailable.");
++    }
+     DAWN_ASSERT(ownedHandle.IsValid());
+     Ref<SharedFence> fence = AcquireRef(new SharedFence(device, label, std::move(ownedHandle)));
+     fence->mFence = std::move(d3d12Fence);
+     return fence;

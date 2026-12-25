@@ -7,6 +7,10 @@ FXC shader compiler, not DXC. `build.cmd` pins the same Dawn revision as
 
 `dawn.d3dmetal.patch` treats the unknown driver version (`-1`) reported by
 CrossOver's D3DMetal as `0.0.0.0` instead of aborting during adapter discovery.
+`dawn.shared-fence.patch` only exports a DXGI fence when requested and
+rejects D3DMetal's non-owning placeholder instead of closing it at shutdown.
+For compute shaders on CrossOver, use a native `d3dcompiler_47.dll` with
+Shader Model 5.1 support. The built-in compiler may reject generated HLSL.
 
 ## Build
 

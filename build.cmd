@@ -23,8 +23,10 @@ if not exist dawn\.git (
 )
 git -C dawn fetch --depth=1 origin %REV% || exit /b 1
 git -C dawn checkout --detach %REV% || exit /b 1
-git -C dawn apply --reverse --check ..\dawn.d3dmetal.patch 2>nul || (
-  git -C dawn apply ..\dawn.d3dmetal.patch || exit /b 1
+for %%P in (dawn.d3dmetal.patch dawn.shared-fence.patch) do (
+  git -C dawn apply --reverse --check ..\%%P 2>nul || (
+    git -C dawn apply ..\%%P || exit /b 1
+  )
 )
 
 cmake -S dawn -B out\%ARCH% -G Ninja ^
