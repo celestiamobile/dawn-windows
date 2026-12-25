@@ -4,13 +4,13 @@
     <id>Celestia.Dawn</id>
     <version>1.0.0</version>
     <authors>The Dawn &amp; Tint Authors</authors>
-    <license type="file">LICENSE</license>
+    <license type="file">LICENSE.txt</license>
     <projectUrl>https://github.com/celestiamobile/dawn-windows</projectUrl>
     <description>Dawn WebGPU for Windows x64 and ARM64 (D3D12 only).</description>
     <tags>dawn webgpu d3d12 native x64 arm64</tags>
   </metadata>
   <files>
-    <file src="dawn-x64\LICENSE" target="" />
+    <file src="dawn-x64\LICENSE.txt" target="" />
     <file src="dawn-x64\commit.txt" target="" />
     <file src="dawn-x64\include\**\*" target="build\native\x64\include" />
     <file src="dawn-x64\lib\webgpu_dawn.lib" target="build\native\x64\lib" />

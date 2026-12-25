@@ -49,7 +49,7 @@ cmake -S dawn -B out\%ARCH% -G Ninja ^
 
 cmake --build out\%ARCH% --target webgpu_dawn webgpu_upstream_cpp_headers_gen || exit /b 1
 cmake --install out\%ARCH% --prefix dawn-%ARCH% || exit /b 1
-copy /y dawn\LICENSE dawn-%ARCH%\LICENSE >nul || exit /b 1
+copy /y dawn\LICENSE dawn-%ARCH%\LICENSE.txt >nul || exit /b 1
 git -C dawn rev-parse HEAD > dawn-%ARCH%\commit.txt || exit /b 1
 for %%F in (bin\webgpu_dawn.dll bin\webgpu_dawn.pdb lib\webgpu_dawn.lib include\webgpu\webgpu.h include\webgpu\webgpu_cpp.h) do (
   if not exist dawn-%ARCH%\%%F (

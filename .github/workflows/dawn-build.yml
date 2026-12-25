@@ -31,7 +31,7 @@ jobs:
         shell: cmd
         working-directory: dawn-${{ matrix.arch }}
         run: |
-          cl /nologo /std:c++20 /EHsc /DWGPU_SHARED_LIBRARY /Iinclude ..\smoke.cpp lib\webgpu_dawn.lib /Febin\smoke.exe || exit /b 1
+          cl /nologo /std:c++20 /EHsc /DWGPU_SHARED_LIBRARY /Iinclude ..\smoke.cpp lib\webgpu_dawn.lib /Fo..\out\smoke.obj /Febin\smoke.exe || exit /b 1
           if "${{ matrix.arch }}"=="x64" bin\smoke.exe || exit /b 1
           del bin\smoke.exe
       - uses: actions/upload-artifact@v4
