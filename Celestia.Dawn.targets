@@ -1,0 +1,22 @@
+<Project>
+  <PropertyGroup>
+    <_DawnArch Condition="'$(Platform)' == 'x64'">x64</_DawnArch>
+    <_DawnArch Condition="'$(Platform)' == 'ARM64'">arm64</_DawnArch>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(_DawnArch)' != ''">
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)$(_DawnArch)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WGPU_SHARED_LIBRARY;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <AdditionalLibraryDirectories>$(MSBuildThisFileDirectory)$(_DawnArch)\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>webgpu_dawn.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup Condition="'$(_DawnArch)' != ''">
+    <Content Include="$(MSBuildThisFileDirectory)$(_DawnArch)\bin\webgpu_dawn.dll">
+      <Link>webgpu_dawn.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+</Project>

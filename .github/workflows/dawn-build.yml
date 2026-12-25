@@ -1,0 +1,78 @@
+name: Dawn Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Optional base version (e.g. 1.8.0). Leave empty for a dev package without a release.
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025-vs2026
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, arm64]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: ${{ matrix.arch == 'arm64' && 'amd64_arm64' || 'amd64' }}
+      - name: Build Dawn
+        shell: cmd
+        run: call build.cmd ${{ matrix.arch }}
+      - name: Compile and link a WebGPU client
+        shell: cmd
+        working-directory: dawn-${{ matrix.arch }}
+        run: |
+          cl /nologo /std:c++20 /EHsc /DWGPU_SHARED_LIBRARY /Iinclude ..\smoke.cpp lib\webgpu_dawn.lib /Febin\smoke.exe || exit /b 1
+          if "${{ matrix.arch }}"=="x64" bin\smoke.exe || exit /b 1
+          del bin\smoke.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dawn-${{ matrix.arch }}
+          path: dawn-${{ matrix.arch }}
+          if-no-files-found: error
+          retention-days: 30
+
+  package:
+    needs: build
+    runs-on: windows-2025-vs2026
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dawn-*
+      - uses: NuGet/setup-nuget@v2
+      - name: Pack NuGet
+        env:
+          BASE_VERSION: ${{ inputs.version }}
+        run: |
+          $version = "0.0.0-run$env:GITHUB_RUN_NUMBER"
+          if ($env:BASE_VERSION) {
+            if ($env:BASE_VERSION -notmatch '^\d+\.\d+\.\d+$') { throw 'Expected major.minor.patch' }
+            $version = "$env:BASE_VERSION.$env:GITHUB_RUN_NUMBER"
+          }
+          "VERSION=$version" >> $env:GITHUB_ENV
+          nuget pack Celestia.Dawn.nuspec -Version $version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Celestia.Dawn.${{ env.VERSION }}.nupkg
+          path: Celestia.Dawn.${{ env.VERSION }}.nupkg
+          if-no-files-found: error
+      - uses: softprops/action-gh-release@v2
+        if: github.event_name == 'workflow_dispatch' && inputs.version != ''
+        with:
+          name: Celestia Dawn ${{ env.VERSION }}
+          tag_name: dawn-${{ env.VERSION }}
+          target_commitish: ${{ github.sha }}
+          files: Celestia.Dawn.${{ env.VERSION }}.nupkg
+          fail_on_unmatched_files: true

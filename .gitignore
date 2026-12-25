@@ -1,0 +1,5 @@
+/dawn/
+/out/
+/dawn-x64/
+/dawn-arm64/
+/*.nupkg
